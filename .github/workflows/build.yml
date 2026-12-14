@@ -26,6 +26,10 @@ jobs:
           fi
       - name: Apply RC2 fixes
         run: python3 scripts/patch_rc2.py
+      - name: Apply RC3 visual fixes
+        run: |
+          python3 -m pip install Pillow
+          python3 scripts/patch_rc3.py
       - name: Validate original game assets
         run: |
           test -s app/src/main/assets/index.html || { echo "::error::Missing original index.html"; exit 1; }
@@ -33,6 +37,6 @@ jobs:
       - run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: IronKingdom-4.0-rc2
+          name: IronKingdom-4.0-rc3
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
