@@ -19,8 +19,9 @@ jobs:
         run: sdkmanager --version
       - name: Extract original Android project
         run: |
-          if [ -f IronKingdom_Android_v40rc1.zip ]; then
-            python3 -m zipfile -e IronKingdom_Android_v40rc1.zip "$RUNNER_TEMP/ironkingdom"
+          archive="IronKingdom_Android_v40rc1 (1).zip"
+          if [ -f "$archive" ]; then
+            python3 -m zipfile -e "$archive" "$RUNNER_TEMP/ironkingdom"
             cp -a "$RUNNER_TEMP/ironkingdom/app/." app/
           fi
       - name: Validate original game assets
