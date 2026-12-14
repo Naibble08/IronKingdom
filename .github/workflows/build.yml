@@ -9,12 +9,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      - run: test -s app/src/main/assets/index.html && test -d app/src/main/assets/assets
-      - run: gradle assembleDebug
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Validate original game assets
+        run: |
+          test -s app/src/main/assets/index.html || { echo "::error::Missing original index.html"; exit 1; }
+          test -d app/src/main/assets/assets || { echo "::error::Missing original graphics directory"; exit 1; }
+      - run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: IronKingdom-4.0-rc1
