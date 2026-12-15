@@ -20,6 +20,8 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  console.log('SAVE API:',await page.evaluate(()=>({storage:Object.keys(localStorage),menu:typeof showRoyalMenu==='function'?showRoyalMenu.toString():null,functions:Object.keys(window).filter(k=>/save|load|reset|newGame|royal/i.test(k)).filter(k=>typeof window[k]==='function').map(k=>[k,String(window[k]).slice(0,3500)])})));
  console.log('RC11 ENGINE:',await page.evaluate(()=>Object.keys(window).filter(k=>/building|sprite|unit|mortar|attack|battle|dead|death|drawCivil|enemy|art|bounds|turret|shot|damage|combat/i.test(k)&&typeof window[k]==='function').map(k=>[k,String(window[k]).slice(0,16000)])));
  console.log('RC11 ART:',await page.evaluate(()=>({unitArt:typeof unitArt==='undefined'?null:unitArt,unitBounds:typeof unitBounds==='undefined'?null:unitBounds})));
+ console.log('RC12 HOOKS:',await page.evaluate(()=>Object.keys(window).filter(k=>/defen|raid|siege|upgrade|place|build|spawn|tick|fresh|home|finish|start|step/i.test(k)&&typeof window[k]==='function').map(k=>[k,String(window[k]).slice(0,18000)])));
+ console.log('RC12 STATE:',await page.evaluate(()=>JSON.stringify({s,N,mode})));
  const menu=page.locator('.royalOverlay:visible').first();
  const buttons=await menu.locator('button').allTextContents();
  console.log('Menu buttons:',JSON.stringify(buttons));
