@@ -1,0 +1,24 @@
+from pathlib import Path
+import re, subprocess,tempfile
+p=Path('app/src/main/assets/index.html')
+s=p.read_text().replace('4.0 RC9','4.0 RC10')
+s=s.replace('onclick="hideRoyal();save(true)">Сохранить прогресс','onclick="slots10(true)">Сохранить игру')
+s=s.replace('onclick="hideRoyal();resetGame()">Новая игра</button>','onclick="newGame10()">Новая игра</button><button class="secondary" onclick="slots10(false)">Загрузить игру</button>')
+assert 'onclick="slots10(true)"' in s and 'onclick="slots10(false)"' in s
+s+="""
+<script>
+function slotKey10(i){return 'ironKingdom04.manual.'+i}
+function readSlot10(i){try{const v=JSON.parse(localStorage.getItem(slotKey10(i)));return validSave40(v)?v:null}catch(e){return null}}
+function writeSlot10(i){if(busy())return false;try{if(!validSave40(s))throw Error();const v=JSON.parse(JSON.stringify(s));v.last=Date.now();localStorage.setItem(slotKey10(i),JSON.stringify(v));return true}catch(e){say('Не удалось сохранить игру');return false}}
+function restoreSlot10(i){if(busy())return false;const v=readSlot10(i);if(!v)return false;try{localStorage.setItem('ironKingdom04',JSON.stringify(v));s=v;for(const k of friendly)s.army[k]??=0;save();hideRoyal();home();resetCamera();return true}catch(e){say('Не удалось загрузить игру');return false}}
+function newGame10(){if(busy())return;if(!confirm('Начать с нуля? Автосохранение будет заменено. Ручные сохранения останутся.'))return;const v=fresh();for(const k of friendly)v.army[k]??=0;try{if(!validSave40(v))throw Error();localStorage.setItem('ironKingdom04',JSON.stringify(v));s=v;save();hideRoyal();home();resetCamera()}catch(e){say('Не удалось начать новую игру')}}
+function slots10(writing){let html='';for(let i=1;i<=3;i++){const v=readSlot10(i);const info=v?'Миссия '+v.level+' · '+new Date(v.last||0).toLocaleString('ru-RU'):'Пустой слот';html+='<button '+(!writing&&!v?'disabled ':'')+'onclick="chooseSlot10('+i+','+writing+')">Слот '+i+' · '+info+'</button>'}html+='<button class="secondary" onclick="showRoyalMenu()">Назад</button>';overlay(writing?'Сохранить игру':'Загрузить игру',html)}
+function chooseSlot10(i,writing){if(writing){if(readSlot10(i)&&!confirm('Перезаписать слот '+i+'?'))return;if(writeSlot10(i))slots10(true)}else if(confirm('Загрузить слот '+i+'? Текущий прогресс будет заменён.'))restoreSlot10(i)}
+</script>
+"""
+for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S):
+ with tempfile.NamedTemporaryFile(suffix='.js',mode='w') as f:
+  f.write(script);f.flush();subprocess.run(['node','--check',f.name],check=True)
+p.write_text(s)
+g=Path('app/build.gradle')
+g.write_text(g.read_text().replace('versionCode 48','versionCode 49').replace('4.0-rc9','4.0-rc10'))
