@@ -52,6 +52,8 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Test RC12 raid rules
+        run: node scripts/raid_rules_rc12.cjs
       - name: Runtime smoke test
         run: node scripts/smoke_game.cjs
       - uses: actions/upload-artifact@v4
