@@ -1,17 +1,21 @@
 const { chromium } = require('playwright');
 const path = require('node:path');
+const http=require('node:http'),fs=require('node:fs');
+const root=path.resolve('app/src/main/assets');
+const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!p.startsWith(root+path.sep)){res.writeHead(403);return res.end();}const types={'.html':'text/html','.png':'image/png','.webp':'image/webp','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg'};fs.readFile(p,(err,data)=>{res.writeHead(err?404:200,{'Content-Type':types[path.extname(p)]||'application/octet-stream'});res.end(err?'Not found':data);});});
 (async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
  const page=await browser.newPage({viewport:{width:960,height:432},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));
- await page.goto('file://'+path.resolve('app/src/main/assets/index.html'),{waitUntil:'load'});
+ await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'load'});
  await page.waitForTimeout(3500);
  await page.screenshot({path:'smoke-start.png'});
  const state=await page.evaluate(()=>({canvas:document.querySelectorAll('canvas').length,menu:[...document.querySelectorAll('.royalOverlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)}));
  console.log(JSON.stringify({state,errors}));
  if(!state.canvas||!state.menu||errors.length)throw new Error('Startup smoke test failed: '+JSON.stringify({state,errors}));
- }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exitCode=1;});
+ }finally{await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
