@@ -33,6 +33,8 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  const world=await page.evaluate(()=>({map:!!document.querySelector('#map')?.getBoundingClientRect().width,menu:[...document.querySelectorAll('.royalOverlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)}));
  console.log(JSON.stringify({world,errors}));
  if(!world.map||world.menu||errors.length)throw new Error('World entry failed: '+JSON.stringify({world,errors}));
+ const territory=await page.evaluate(async()=>{const old=JSON.stringify(s);try{for(let l=1;l<=6;l++){s.b=[{t:'hall',x:4,y:4,l}];await new Promise(r=>setTimeout(r,350));if(N!==8+2*l)throw Error('Territory mismatch '+l+': '+N)}return 'RC12 territory expansion passed'}finally{s=JSON.parse(old);home();save()}});
+ console.log(territory);
  if(await page.evaluate(()=>typeof writeSlot10==='function')){
  const result=await page.evaluate(()=>{
  const original=JSON.stringify(s);s.g=12345;
