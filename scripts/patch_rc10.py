@@ -36,6 +36,10 @@ s+="<script>\nfunction upgradeCost12(b){const l=b.l||1,v=T[b.t];return {g:Math.c
 # Convert map size to mutable only if original declaration is const.
 s,n12=re.subn(r'\\bconst\\s+N\\s*=\\s*10\\b','let N=10',s,count=1)
 s+="<script>\nfunction territorySize12(){return 8+2*Math.max(1,Math.min(6,s.b.find(b=>b.t==='hall'&&!b.ready)?.l||1))}\n(function(){let lastSize=N;function sync(){const size=mode==='battle'?10:territorySize12();if(N!==size){N=size;lastSize=size;resetCamera()}}const oldHome=home;home=function(){if(mode==='home')sync();const r=oldHome();sync();return r};setInterval(sync,250)})();\n</script>\n"
+# Apply level-scaled defensive range and damage in the original combat loop.
+s=s.replace("Math.hypot(t.x-u.x,t.y-u.y)<st[1]", "Math.hypot(t.x-u.x,t.y-u.y)<st[1]*stats12(t).range")
+s=s.replace("st[0]*(t.l||1)", "st[0]*stats12(t).damage")
+s+="<script>\nfunction stats12(b){const n=Math.max(0,Math.min(5,(b.l||1)-1));return {hp:1+n*(['wall','gate'].includes(b.t)?.5:.3),damage:1+n*.2,range:1+n*.1,production:1+n*.25,training:1+n*.15}}\n(function(){const old=defend;defend=function(){const was=mode;const result=old();if(was==='home'&&mode==='defense'){for(const b of en){const m=stats12(b).hp;b.hp=Math.round(b.hp*m);b.max=Math.round((b.max||b.hp/m)*m)}}return result}})();\n</script>\n"
 for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S):
  with tempfile.NamedTemporaryFile(suffix='.js',mode='w') as f:
   f.write(script);f.flush();subprocess.run(['node','--check',f.name],check=True)
