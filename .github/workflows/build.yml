@@ -56,7 +56,9 @@ jobs:
         if: always()
         with:
           name: startup-test-screenshot
-          path: smoke-start.png
+          path: |
+            smoke-start.png
+            smoke-world.png
           if-no-files-found: warn
       - run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
