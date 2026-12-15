@@ -46,6 +46,18 @@ jobs:
         run: |
           test -s app/src/main/assets/index.html || { echo "::error::Missing original index.html"; exit 1; }
           test -d app/src/main/assets/assets || { echo "::error::Missing original graphics directory"; exit 1; }
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Runtime smoke test
+        run: node scripts/smoke_game.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-test-screenshot
+          path: smoke-start.png
+          if-no-files-found: warn
       - run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
