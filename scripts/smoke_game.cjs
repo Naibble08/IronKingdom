@@ -17,6 +17,7 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  const state=await page.evaluate(()=>({canvas:document.querySelectorAll('canvas').length,menu:[...document.querySelectorAll('.royalOverlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)}));
  console.log(JSON.stringify({state,errors}));
  if(!state.canvas||!state.menu||errors.length)throw new Error('Startup smoke test failed: '+JSON.stringify({state,errors}));
+ console.log('SAVE API:',await page.evaluate(()=>({storage:Object.keys(localStorage),menu:typeof showRoyalMenu==='function'?showRoyalMenu.toString():null,functions:Object.keys(window).filter(k=>/save|load|reset|newGame|royal/i.test(k)).filter(k=>typeof window[k]==='function').map(k=>[k,String(window[k]).slice(0,3500)])})));
  const menu=page.locator('.royalOverlay:visible').first();
  const buttons=await menu.locator('button').allTextContents();
  console.log('Menu buttons:',JSON.stringify(buttons));
