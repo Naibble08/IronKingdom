@@ -17,5 +17,16 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  const state=await page.evaluate(()=>({canvas:document.querySelectorAll('canvas').length,menu:[...document.querySelectorAll('.royalOverlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)}));
  console.log(JSON.stringify({state,errors}));
  if(!state.canvas||!state.menu||errors.length)throw new Error('Startup smoke test failed: '+JSON.stringify({state,errors}));
+ const menu=page.locator('.royalOverlay:visible').first();
+ const buttons=await menu.locator('button').allTextContents();
+ console.log('Menu buttons:',JSON.stringify(buttons));
+ const start=menu.locator('button').filter({hasText:/продолжить|новая игра|начать игру|играть|войти в игру/i}).first();
+ if(!await start.count())throw new Error('No recognized game entry button: '+JSON.stringify(buttons));
+ await start.click();
+ await page.waitForTimeout(2000);
+ await page.screenshot({path:'smoke-world.png'});
+ const world=await page.evaluate(()=>({map:!!document.querySelector('#map')?.getBoundingClientRect().width,menu:[...document.querySelectorAll('.royalOverlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)}));
+ console.log(JSON.stringify({world,errors}));
+ if(!world.map||world.menu||errors.length)throw new Error('World entry failed: '+JSON.stringify({world,errors}));
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
