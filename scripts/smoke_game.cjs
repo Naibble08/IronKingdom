@@ -42,7 +42,20 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  return 'Save/reset/restore passed';
  }finally{window.confirm=confirmOriginal;s=JSON.parse(original);save();home();}
  });
- console.log(result);if(errors.length)throw Error(JSON.stringify(errors));
+ console.log(result);
+ const backup=await page.evaluate(()=>{
+ const c=window.confirm,a=window.alert;let alerts=[];window.confirm=()=>true;window.alert=m=>alerts.push(m);
+ try{
+ backup10();const t=document.getElementById('backupText10');t.value='invalid';import10();
+ if(readSlot10(3)||!alerts.length)throw Error('Invalid import accepted');
+ const v=JSON.parse(JSON.stringify(s));v.g=67890;t.value=JSON.stringify(v);import10();
+ if(readSlot10(3)?.g!==67890)throw Error('Import failed');
+ backup10();document.getElementById('backupText10').value=JSON.stringify({...v,g:99999});import10();
+ if(readSlot10(3)?.g!==67890||readSlot10(1)?.g!==12345||readSlot10(2)?.g!==54321)throw Error('Import overwrote slots');
+ hideRoyal();return 'JSON import validation and full-slot protection passed';
+ }finally{window.confirm=c;window.alert=a;}
+ });console.log(backup);
+ if(errors.length)throw Error(JSON.stringify(errors));
  }
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
