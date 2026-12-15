@@ -35,6 +35,8 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  if(!world.map||world.menu||errors.length)throw new Error('World entry failed: '+JSON.stringify({world,errors}));
  const territory=await page.evaluate(async()=>{const old=JSON.stringify(s);try{for(let l=1;l<=6;l++){s.b=[{t:'hall',x:4,y:4,l}];await new Promise(r=>setTimeout(r,350));if(N!==8+2*l)throw Error('Territory mismatch '+l+': '+N)}return 'RC12 territory expansion passed'}finally{s=JSON.parse(old);home();save()}});
  console.log(territory);
+ const raid=await page.evaluate(async()=>{const old=JSON.stringify(s);try{s.b=[{t:'hall',x:4,y:4,l:1}];s.raid12={remaining:0,count:3,directions:['north','east'],army:['goblin','goblin','goblin']};hideRoyal();home();await new Promise(r=>setTimeout(r,1600));if(mode!=='defense')throw Error('Automatic raid did not start: '+mode);const enemies=units.filter(u=>u.enemy);if(enemies.length!==3)throw Error('Unexpected enemy count '+enemies.length);return 'RC12 automatic raid and enemy count passed'}finally{mode='home';units=[];s=JSON.parse(old);home();save()}});
+ console.log(raid);
  if(await page.evaluate(()=>typeof writeSlot10==='function')){
  const result=await page.evaluate(()=>{
  const original=JSON.stringify(s);s.g=12345;
