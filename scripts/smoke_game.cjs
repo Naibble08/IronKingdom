@@ -29,5 +29,20 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  const world=await page.evaluate(()=>({map:!!document.querySelector('#map')?.getBoundingClientRect().width,menu:[...document.querySelectorAll('.royalOverlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)}));
  console.log(JSON.stringify({world,errors}));
  if(!world.map||world.menu||errors.length)throw new Error('World entry failed: '+JSON.stringify({world,errors}));
+ if(await page.evaluate(()=>typeof writeSlot10==='function')){
+ const result=await page.evaluate(()=>{
+ const original=JSON.stringify(s);s.g=12345;
+ if(!writeSlot10(1))throw Error('Slot write failed');
+ s.g=54321;if(!writeSlot10(2))throw Error('Second slot failed');
+ const confirmOriginal=window.confirm;window.confirm=()=>true;
+ try{newGame10();if(s.g===54321)throw Error('Reset failed');
+ if(readSlot10(1)?.g!==12345||readSlot10(2)?.g!==54321)throw Error('Slots lost on reset');
+ if(!restoreSlot10(1)||s.g!==12345)throw Error('Restore failed');
+ if(JSON.parse(localStorage.getItem('ironKingdom04')).g!==12345)throw Error('Autosave mismatch');
+ return 'Save/reset/restore passed';
+ }finally{window.confirm=confirmOriginal;s=JSON.parse(original);save();home();}
+ });
+ console.log(result);if(errors.length)throw Error(JSON.stringify(errors));
+ }
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
