@@ -42,6 +42,7 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+decodeU
  console.log('RC12 ECONOMY:',await page.evaluate(()=>Object.keys(window).filter(k=>/income|resource|train|collect|produce|econom|job|capacity|housing|population|spend/i.test(k)&&typeof window[k]==='function').map(k=>[k,String(window[k]).slice(0,12000)])));
  const repair=await page.evaluate(()=>{const old=JSON.stringify(s);try{s.b=[{t:'hall',x:4,y:4,l:2,condition12:.5}];s.g=s.w=10000;const b=s.b[0];if(!repairBuilding12(b))throw Error('Repair start failed');b.repair12=Date.now()-1;completeJobs();if(b.condition12!==1||b.repair12)throw Error('Repair completion failed');return 'RC12 repair passed'}finally{s=JSON.parse(old);home();save()}});
  console.log(repair);
+ console.log(await page.evaluate(()=>{const old=JSON.stringify(s);try{for(let l=1;l<=6;l++){s.b=[{t:'mine',l,x:1,y:1},{t:'wood',l,x:3,y:3},{t:'farm',l,x:5,y:5}];s.g=s.w=s.f=0;income(4);const m=1+(l-1)*.25;if(s.g!==8*m||s.w!==8*m||s.f!==4*m)throw Error('Production mismatch '+l);s.b[0].condition12=.5;s.b[1].condition12=0;s.g=s.w=s.f=0;income(4);if(s.g!==4*m||s.w!==0)throw Error('Damage production mismatch '+l)}return 'RC12 economy all levels and damage passed'}finally{s=JSON.parse(old);home();save()}}));
  if(await page.evaluate(()=>typeof writeSlot10==='function')){
  const result=await page.evaluate(()=>{
  const original=JSON.stringify(s);s.g=12345;
