@@ -18,6 +18,10 @@ for name in sorted(names):
     im.putalpha(a)
     im.save(f, **({'lossless':True} if f.suffix=='.webp' else {}))
     print('Repaired',name)
+# Capture original renderer and asset anchors for ground alignment diagnostics.
+for token in ('function building(', 'function pos(', 'function draw(', 'function sprite('):
+    i=s.find(token)
+    if i>=0: print('GROUND_RENDER_SOURCE',token,s[i:i+8500])
 # Isolate drawing state between world objects.
 s=s.replace('ctx.setTransform(1,0,0,1,0,0);ctx.clearRect','ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.filter="none";ctx.setTransform(1,0,0,1,0,0);ctx.clearRect',1)
 # Replace flat hand overlays with shaded props, keeping original character art.
