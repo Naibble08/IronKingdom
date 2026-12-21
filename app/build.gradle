@@ -2,5 +2,5 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.ironkingdom.game'
  compileSdk 35
- defaultConfig { applicationId 'com.ironkingdom.game'; minSdk 23; targetSdk 34; versionCode 40; versionName '4.0-rc1' }
+ defaultConfig { applicationId 'com.ironkingdom.game'; minSdk 23; targetSdk 34; versionCode 49; versionName '4.0-rc10' }
 }
