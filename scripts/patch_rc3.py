@@ -12,7 +12,9 @@ for name in sorted(names):
     im=Image.open(f).convert('RGBA')
     a=im.getchannel('A')
     interior=a.point(lambda v:255 if v>=96 else 0).filter(ImageFilter.MinFilter(3))
-    a.putdata([255 if inside else v for v,inside in zip(a.getdata(),interior.getdata())])
+    # Recover coherent translucent interiors without filling transparent gaps.
+    support=a.point(lambda v:255 if v>=40 else 0).filter(ImageFilter.MinFilter(3))
+    a.putdata([255 if inside or (core and v>=40) else v for v,inside,core in zip(a.getdata(),interior.getdata(),support.getdata())])
     im.putalpha(a)
     im.save(f, **({'lossless':True} if f.suffix=='.webp' else {}))
     print('Repaired',name)
