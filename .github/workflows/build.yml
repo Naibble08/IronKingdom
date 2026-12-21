@@ -1,7 +1,5 @@
 name: Build APK
 on: [workflow_dispatch, push]
-permissions:
-  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,43 +17,6 @@ jobs:
           gradle-version: '8.9'
       - name: Verify Android SDK
         run: sdkmanager --version
-      - name: Extract original Android project
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: |
-          archive="IronKingdom_Android_v40rc1 (1).zip"
-          if [ -f "$archive" ]; then
-            python3 -m zipfile -e "$archive" "$RUNNER_TEMP/ironkingdom"
-            cp -a "$RUNNER_TEMP/ironkingdom/app/." app/
-          fi
-      - name: Apply RC2 fixes
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc2.py
-      - name: Apply RC3 visual fixes
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: |
-          python3 -m pip install Pillow
-          python3 scripts/patch_rc3.py
-      - name: Apply RC4 animation changes
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc4.py
-      - name: Apply RC5 profession animations
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc5.py
-      - name: Apply RC6 placement rules
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc6.py
-      - name: Apply RC7 combat animation changes
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc7.py
-      - name: Apply RC8 atmospheric effects
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc8.py
-      - name: Apply RC9 performance changes
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc9.py
-      - name: Apply RC10 save system
-        if: hashFiles('scripts/patch_rc10.py') != ''
-        run: python3 scripts/patch_rc10.py
       - name: Validate original game assets
         run: |
           test -s app/src/main/assets/index.html || { echo "::error::Missing original index.html"; exit 1; }
@@ -77,18 +38,8 @@ jobs:
             smoke-world.png
           if-no-files-found: warn
       - run: gradle assembleDebug --stacktrace
-      - name: Consolidate verified source on migration branch
-        if: github.ref == 'refs/heads/consolidate-rc12' && hashFiles('scripts/patch_rc10.py') != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f app/src app/build.gradle
-          git rm -- "IronKingdom_Android_v40rc1 (1).zip"
-          git rm scripts/patch_rc{2,3,4,5,6,7,8,9,10}.py
-          git commit -m "Consolidate tested RC12 source and retire legacy patch chain"
-          git push origin HEAD:consolidate-rc12
       - uses: actions/upload-artifact@v4
         with:
-          name: IronKingdom-4.0-rc10
+          name: IronKingdom-RC12
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
